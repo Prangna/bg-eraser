@@ -23,12 +23,25 @@
   .hero h1 { font-family: 'Syne', sans-serif; font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 0.75rem; }
   .hero h1 span { color: var(--accent); }
   .hero p { color: var(--muted); font-size: 1rem; max-width: 460px; margin: 0 auto; }
-  .api-box { background: var(--surface); border: 1px solid var(--border2); border-radius: 14px; padding: 1rem 1.25rem; margin-bottom: 1rem; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .api-box label { font-size: 13px; color: var(--muted); white-space: nowrap; }
-  .api-box input { flex: 1; min-width: 200px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; padding: 8px 12px; color: var(--text); font-size: 13px; font-family: monospace; outline: none; }
-  .api-box input:focus { border-color: var(--accent); }
-  .api-box a { font-size: 12px; color: var(--accent); text-decoration: none; white-space: nowrap; }
-  .api-box a:hover { text-decoration: underline; }
+
+  .bg-picker { background: var(--surface); border: 1px solid var(--border2); border-radius: 14px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  .bg-picker-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+  .bg-options { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .bg-opt { width: 32px; height: 32px; border-radius: 8px; cursor: pointer; border: 2px solid transparent; transition: border-color 0.15s, transform 0.1s; flex-shrink: 0; }
+  .bg-opt:hover { transform: scale(1.1); }
+  .bg-opt.selected { border-color: var(--accent); }
+  .bg-opt.transparent-opt { background: repeating-conic-gradient(#888 0% 25%, #555 0% 50%) 0 0 / 10px 10px; }
+  .bg-opt.white-opt { background: #ffffff; }
+  .bg-opt.black-opt { background: #000000; }
+  .bg-opt.blue-opt { background: #2563eb; }
+  .bg-opt.green-opt { background: #16a34a; }
+  .bg-opt.red-opt { background: #dc2626; }
+  .bg-opt.yellow-opt { background: #ca8a04; }
+  .custom-color-wrap { display: flex; align-items: center; gap: 6px; }
+  .custom-color-wrap input[type="color"] { width: 32px; height: 32px; border-radius: 8px; border: 2px solid var(--border2); padding: 0; cursor: pointer; background: none; }
+  .custom-color-wrap span { font-size: 12px; color: var(--muted); }
+  .bg-label { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
   .upload-zone { border: 2px dashed var(--border2); border-radius: 20px; padding: 3rem 2rem; text-align: center; cursor: pointer; transition: border-color 0.2s, background 0.2s; background: var(--surface); position: relative; margin-bottom: 1.25rem; }
   .upload-zone:hover, .upload-zone.dragover { border-color: var(--accent); background: rgba(167,139,250,0.05); }
   .upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
@@ -36,6 +49,7 @@
   .upload-zone h3 { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 600; margin-bottom: 0.4rem; }
   .upload-zone p { color: var(--muted); font-size: 13px; }
   #file-name { font-size: 12px; color: var(--accent); margin-top: 8px; display: none; }
+
   #process-btn { width: 100%; padding: 14px; font-size: 15px; border-radius: 12px; background: linear-gradient(135deg, #7c3aed, #a78bfa); color: #fff; font-family: 'Syne', sans-serif; font-weight: 600; letter-spacing: -0.01em; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 0.15s; }
   #process-btn:hover:not(:disabled) { opacity: 0.9; }
   #process-btn:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -43,10 +57,12 @@
   .loading .spinner { display: block; }
   .loading .btn-text { display: none; }
   @keyframes spin { to { transform: rotate(360deg); } }
+
   .status-bar { border-radius: 10px; padding: 10px 14px; font-size: 13px; display: none; align-items: center; gap: 8px; margin-top: 1rem; border: 1px solid var(--border); background: var(--surface); color: var(--muted); }
   .status-bar.visible { display: flex; }
   .status-bar.error { border-color: rgba(248,113,113,0.3); color: var(--red); background: rgba(248,113,113,0.07); }
   .status-bar.success { border-color: rgba(52,211,153,0.3); color: var(--green); background: rgba(52,211,153,0.07); }
+
   .result-area { display: none; margin-top: 2rem; }
   .result-area.visible { display: block; }
   .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem; }
@@ -63,6 +79,7 @@
   .btn:hover { opacity: 0.85; }
   .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border2); }
   .btn-green { background: rgba(52,211,153,0.15); color: var(--green); border: 1px solid rgba(52,211,153,0.25); }
+
   .info-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 2.5rem; }
   .info-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; text-align: center; }
   .ic-icon { font-size: 20px; margin-bottom: 6px; }
@@ -74,18 +91,30 @@
 <body>
 <header>
   <div class="logo"><span class="logo-dot"></span> BG Eraser</div>
-  <span class="badge">AI Powered</span>
+  <span class="badge">AI Powered · Free</span>
 </header>
 <main>
   <div class="hero">
     <h1>Remove backgrounds<br><span>in one click</span></h1>
-    <p>Upload any photo — AI instantly removes the background. Free tier: 50 images/month.</p>
+    <p>Upload any photo — AI instantly removes the background. Choose any background color or keep it transparent.</p>
   </div>
 
-  <div class="api-box">
-    <label>🔑 API Key:</label>
-    <input type="text" id="api-key" placeholder="Paste your free remove.bg API key here" />
-    <a href="https://www.remove.bg/api" target="_blank">Get free key ↗</a>
+  <div class="bg-picker">
+    <div class="bg-picker-label">Choose output background</div>
+    <div class="bg-options">
+      <div class="bg-opt transparent-opt selected" data-color="transparent" title="Transparent" onclick="selectBg(this, 'transparent')"></div>
+      <div class="bg-opt white-opt" data-color="#ffffff" title="White" onclick="selectBg(this, '#ffffff')"></div>
+      <div class="bg-opt black-opt" data-color="#000000" title="Black" onclick="selectBg(this, '#000000')"></div>
+      <div class="bg-opt blue-opt" data-color="#2563eb" title="Blue" onclick="selectBg(this, '#2563eb')"></div>
+      <div class="bg-opt green-opt" data-color="#16a34a" title="Green" onclick="selectBg(this, '#16a34a')"></div>
+      <div class="bg-opt red-opt" data-color="#dc2626" title="Red" onclick="selectBg(this, '#dc2626')"></div>
+      <div class="bg-opt yellow-opt" data-color="#ca8a04" title="Yellow" onclick="selectBg(this, '#ca8a04')"></div>
+      <div class="custom-color-wrap">
+        <input type="color" id="custom-color" value="#a78bfa" title="Custom color" onchange="selectBg(null, this.value)" />
+        <span>Custom</span>
+      </div>
+    </div>
+    <div class="bg-label" id="bg-label">Output: Transparent PNG</div>
   </div>
 
   <div class="upload-zone" id="drop-zone">
@@ -111,7 +140,7 @@
       </div>
       <div class="img-card">
         <div class="img-card-label"><span class="dot dot-green"></span>Background removed</div>
-        <div class="img-wrapper"><img id="result-img" src="" alt="Result" /></div>
+        <div class="img-wrapper" id="result-wrapper"><img id="result-img" src="" alt="Result" /></div>
       </div>
     </div>
     <div class="action-row">
@@ -122,15 +151,15 @@
 
   <div class="info-strip">
     <div class="info-chip"><div class="ic-icon">🤖</div><div class="ic-title">AI-powered</div><div class="ic-desc">remove.bg deep learning</div></div>
+    <div class="info-chip"><div class="ic-icon">🎨</div><div class="ic-title">Custom background</div><div class="ic-desc">Any colour or transparent</div></div>
     <div class="info-chip"><div class="ic-icon">⚡</div><div class="ic-title">Super fast</div><div class="ic-desc">Results in seconds</div></div>
-    <div class="info-chip"><div class="ic-icon">🆓</div><div class="ic-title">50 free/month</div><div class="ic-desc">No credit card needed</div></div>
-    <div class="info-chip"><div class="ic-icon">📱</div><div class="ic-title">Any device</div><div class="ic-desc">Works on mobile too</div></div>
+    <div class="info-chip"><div class="ic-icon">🆓</div><div class="ic-title">100% free</div><div class="ic-desc">No sign-up needed</div></div>
   </div>
 </main>
 <footer>Built with Python · Flask · remove.bg API &nbsp;·&nbsp; Perfect for student portfolios &amp; blogs</footer>
 
 <script>
-  let selectedFile = null, resultDataUrl = null;
+  let selectedFile = null, resultDataUrl = null, selectedBgColor = 'transparent';
   const fileInput = document.getElementById('file-input');
   const dropZone = document.getElementById('drop-zone');
 
@@ -141,6 +170,16 @@
     e.preventDefault(); dropZone.classList.remove('dragover');
     if (e.dataTransfer.files[0]) selectFile(e.dataTransfer.files[0]);
   });
+
+  function selectBg(el, color) {
+    document.querySelectorAll('.bg-opt').forEach(o => o.classList.remove('selected'));
+    if (el) el.classList.add('selected');
+    selectedBgColor = color;
+    const label = color === 'transparent' ? 'Output: Transparent PNG' : `Output: Solid background ${color.toUpperCase()}`;
+    document.getElementById('bg-label').textContent = label;
+    const wrapper = document.getElementById('result-wrapper');
+    if (wrapper) wrapper.style.background = color === 'transparent' ? '' : color;
+  }
 
   function selectFile(file) {
     selectedFile = file;
@@ -153,9 +192,6 @@
 
   async function processImage() {
     if (!selectedFile) return;
-    const apiKey = document.getElementById('api-key').value.trim();
-    if (!apiKey) { setStatus('error', '❌ Please enter your remove.bg API key first'); return; }
-
     document.getElementById('process-btn').classList.add('loading');
     document.getElementById('process-btn').disabled = true;
     setStatus('info', '⏳ Removing background — please wait...');
@@ -163,7 +199,7 @@
 
     const formData = new FormData();
     formData.append('image', selectedFile);
-    formData.append('api_key', apiKey);
+    formData.append('bg_color', selectedBgColor);
 
     try {
       const res = await fetch('/remove-bg', { method: 'POST', body: formData });
@@ -174,6 +210,9 @@
         document.getElementById('original-img').src = data.original;
         document.getElementById('result-img').src = data.result;
         resultDataUrl = data.result;
+        if (selectedBgColor !== 'transparent') {
+          document.getElementById('result-wrapper').style.background = selectedBgColor;
+        }
         document.getElementById('result-area').classList.add('visible');
         setStatus('success', '✅ Done! Download your image below.');
         document.getElementById('result-area').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
