@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BG Eraser — AI Background Remover</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0e0e11; --surface: #17171b; --surface2: #1f1f25;
+    --border: rgba(255,255,255,0.08); --border2: rgba(255,255,255,0.14);
+    --text: #f0eff4; --muted: #8a8996; --accent: #a78bfa; --accent2: #7c3aed;
+    --green: #34d399; --red: #f87171;
+  }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 15px; min-height: 100vh; line-height: 1.6; }
+  header { padding: 1.25rem 2rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+  .logo { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; }
+  .logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+  .badge { font-size: 11px; padding: 3px 10px; border-radius: 999px; background: rgba(167,139,250,0.12); color: var(--accent); border: 1px solid rgba(167,139,250,0.25); }
+  main { max-width: 860px; margin: 0 auto; padding: 3rem 1.5rem 4rem; }
+  .hero { text-align: center; margin-bottom: 2.5rem; }
+  .hero h1 { font-family: 'Syne', sans-serif; font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 0.75rem; }
+  .hero h1 span { color: var(--accent); }
+  .hero p { color: var(--muted); font-size: 1rem; max-width: 460px; margin: 0 auto; }
+  .api-box { background: var(--surface); border: 1px solid var(--border2); border-radius: 14px; padding: 1rem 1.25rem; margin-bottom: 1rem; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .api-box label { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .api-box input { flex: 1; min-width: 200px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 8px; padding: 8px 12px; color: var(--text); font-size: 13px; font-family: monospace; outline: none; }
+  .api-box input:focus { border-color: var(--accent); }
+  .api-box a { font-size: 12px; color: var(--accent); text-decoration: none; white-space: nowrap; }
+  .api-box a:hover { text-decoration: underline; }
+  .upload-zone { border: 2px dashed var(--border2); border-radius: 20px; padding: 3rem 2rem; text-align: center; cursor: pointer; transition: border-color 0.2s, background 0.2s; background: var(--surface); position: relative; margin-bottom: 1.25rem; }
+  .upload-zone:hover, .upload-zone.dragover { border-color: var(--accent); background: rgba(167,139,250,0.05); }
+  .upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  .upload-icon { width: 56px; height: 56px; border-radius: 14px; background: rgba(167,139,250,0.12); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 24px; }
+  .upload-zone h3 { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 600; margin-bottom: 0.4rem; }
+  .upload-zone p { color: var(--muted); font-size: 13px; }
+  #file-name { font-size: 12px; color: var(--accent); margin-top: 8px; display: none; }
+  #process-btn { width: 100%; padding: 14px; font-size: 15px; border-radius: 12px; background: linear-gradient(135deg, #7c3aed, #a78bfa); color: #fff; font-family: 'Syne', sans-serif; font-weight: 600; letter-spacing: -0.01em; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 0.15s; }
+  #process-btn:hover:not(:disabled) { opacity: 0.9; }
+  #process-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; display: none; }
+  .loading .spinner { display: block; }
+  .loading .btn-text { display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .status-bar { border-radius: 10px; padding: 10px 14px; font-size: 13px; display: none; align-items: center; gap: 8px; margin-top: 1rem; border: 1px solid var(--border); background: var(--surface); color: var(--muted); }
+  .status-bar.visible { display: flex; }
+  .status-bar.error { border-color: rgba(248,113,113,0.3); color: var(--red); background: rgba(248,113,113,0.07); }
+  .status-bar.success { border-color: rgba(52,211,153,0.3); color: var(--green); background: rgba(52,211,153,0.07); }
+  .result-area { display: none; margin-top: 2rem; }
+  .result-area.visible { display: block; }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem; }
+  @media (max-width: 560px) { .result-grid { grid-template-columns: 1fr; } }
+  .img-card { background: var(--surface); border-radius: 16px; border: 1px solid var(--border); overflow: hidden; }
+  .img-card-label { padding: 10px 14px; font-size: 12px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--border); display: flex; align-items: center; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .dot-gray { background: var(--muted); }
+  .dot-green { background: var(--green); }
+  .img-wrapper { padding: 12px; display: flex; align-items: center; justify-content: center; min-height: 220px; background-image: repeating-conic-gradient(rgba(255,255,255,0.04) 0% 25%, transparent 0% 50%); background-size: 20px 20px; }
+  .img-wrapper img { max-width: 100%; max-height: 300px; border-radius: 8px; object-fit: contain; }
+  .action-row { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer; border: none; font-family: 'DM Sans', sans-serif; transition: opacity 0.15s; }
+  .btn:hover { opacity: 0.85; }
+  .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border2); }
+  .btn-green { background: rgba(52,211,153,0.15); color: var(--green); border: 1px solid rgba(52,211,153,0.25); }
+  .info-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-top: 2.5rem; }
+  .info-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; text-align: center; }
+  .ic-icon { font-size: 20px; margin-bottom: 6px; }
+  .ic-title { font-weight: 500; font-size: 13px; margin-bottom: 2px; }
+  .ic-desc { font-size: 12px; color: var(--muted); }
+  footer { text-align: center; padding: 1.5rem; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span class="logo-dot"></span> BG Eraser</div>
+  <span class="badge">AI Powered</span>
+</header>
+<main>
+  <div class="hero">
+    <h1>Remove backgrounds<br><span>in one click</span></h1>
+    <p>Upload any photo — AI instantly removes the background. Free tier: 50 images/month.</p>
+  </div>
+
+  <div class="api-box">
+    <label>🔑 API Key:</label>
+    <input type="text" id="api-key" placeholder="Paste your free remove.bg API key here" />
+    <a href="https://www.remove.bg/api" target="_blank">Get free key ↗</a>
+  </div>
+
+  <div class="upload-zone" id="drop-zone">
+    <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp,image/bmp" />
+    <div class="upload-icon">🖼️</div>
+    <h3>Drop your image here</h3>
+    <p>or click to browse &nbsp;·&nbsp; PNG, JPG, WEBP &nbsp;·&nbsp; Max 10MB</p>
+    <div id="file-name"></div>
+  </div>
+
+  <button id="process-btn" disabled onclick="processImage()">
+    <span class="spinner"></span>
+    <span class="btn-text">✨ Remove Background</span>
+  </button>
+
+  <div class="status-bar" id="status-bar"><span id="status-text"></span></div>
+
+  <div class="result-area" id="result-area">
+    <div class="result-grid">
+      <div class="img-card">
+        <div class="img-card-label"><span class="dot dot-gray"></span>Original</div>
+        <div class="img-wrapper"><img id="original-img" src="" alt="Original image" /></div>
+      </div>
+      <div class="img-card">
+        <div class="img-card-label"><span class="dot dot-green"></span>Background removed</div>
+        <div class="img-wrapper"><img id="result-img" src="" alt="Result" /></div>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-outline" onclick="resetAll()">Try another image</button>
+      <button class="btn btn-green" onclick="downloadResult()">⬇ Download PNG</button>
+    </div>
+  </div>
+
+  <div class="info-strip">
+    <div class="info-chip"><div class="ic-icon">🤖</div><div class="ic-title">AI-powered</div><div class="ic-desc">remove.bg deep learning</div></div>
+    <div class="info-chip"><div class="ic-icon">⚡</div><div class="ic-title">Super fast</div><div class="ic-desc">Results in seconds</div></div>
+    <div class="info-chip"><div class="ic-icon">🆓</div><div class="ic-title">50 free/month</div><div class="ic-desc">No credit card needed</div></div>
+    <div class="info-chip"><div class="ic-icon">📱</div><div class="ic-title">Any device</div><div class="ic-desc">Works on mobile too</div></div>
+  </div>
+</main>
+<footer>Built with Python · Flask · remove.bg API &nbsp;·&nbsp; Perfect for student portfolios &amp; blogs</footer>
+
+<script>
+  let selectedFile = null, resultDataUrl = null;
+  const fileInput = document.getElementById('file-input');
+  const dropZone = document.getElementById('drop-zone');
+
+  fileInput.addEventListener('change', () => { if (fileInput.files[0]) selectFile(fileInput.files[0]); });
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault(); dropZone.classList.remove('dragover');
+    if (e.dataTransfer.files[0]) selectFile(e.dataTransfer.files[0]);
+  });
+
+  function selectFile(file) {
+    selectedFile = file;
+    document.getElementById('file-name').textContent = '📎 ' + file.name;
+    document.getElementById('file-name').style.display = 'block';
+    document.getElementById('process-btn').disabled = false;
+    document.getElementById('result-area').classList.remove('visible');
+    setStatus('', '');
+  }
+
+  async function processImage() {
+    if (!selectedFile) return;
+    const apiKey = document.getElementById('api-key').value.trim();
+    if (!apiKey) { setStatus('error', '❌ Please enter your remove.bg API key first'); return; }
+
+    document.getElementById('process-btn').classList.add('loading');
+    document.getElementById('process-btn').disabled = true;
+    setStatus('info', '⏳ Removing background — please wait...');
+    document.getElementById('result-area').classList.remove('visible');
+
+    const formData = new FormData();
+    formData.append('image', selectedFile);
+    formData.append('api_key', apiKey);
+
+    try {
+      const res = await fetch('/remove-bg', { method: 'POST', body: formData });
+      const data = await res.json();
+      if (data.error) {
+        setStatus('error', '❌ ' + data.error);
+      } else {
+        document.getElementById('original-img').src = data.original;
+        document.getElementById('result-img').src = data.result;
+        resultDataUrl = data.result;
+        document.getElementById('result-area').classList.add('visible');
+        setStatus('success', '✅ Done! Download your image below.');
+        document.getElementById('result-area').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    } catch(e) {
+      setStatus('error', '❌ Something went wrong. Please try again.');
+    }
+    document.getElementById('process-btn').classList.remove('loading');
+    document.getElementById('process-btn').disabled = false;
+  }
+
+  function setStatus(type, msg) {
+    const bar = document.getElementById('status-bar');
+    bar.className = 'status-bar';
+    if (!msg) { bar.style.display = 'none'; return; }
+    bar.classList.add('visible');
+    if (type === 'error') bar.classList.add('error');
+    if (type === 'success') bar.classList.add('success');
+    document.getElementById('status-text').textContent = msg;
+  }
+
+  function downloadResult() {
+    if (!resultDataUrl) return;
+    const a = document.createElement('a');
+    a.href = resultDataUrl; a.download = 'bg-removed.png'; a.click();
+  }
+
+  function resetAll() {
+    selectedFile = null; resultDataUrl = null;
+    fileInput.value = '';
+    document.getElementById('file-name').style.display = 'none';
+    document.getElementById('process-btn').disabled = true;
+    document.getElementById('result-area').classList.remove('visible');
+    setStatus('', '');
+  }
+</script>
+</body>
+</html>
